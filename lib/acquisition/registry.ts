@@ -5,6 +5,9 @@
 import type { HotelRef } from '@/types';
 import type { PillarKey, PillarSignal } from '@/types/pillars';
 import type { CollectContext, PillarDataSource, PillarSourcePair } from './types';
+import { reviewsApiSource } from './api/reviews';
+import { businessProfileApiSource } from './api/business-profile';
+import { threadsApiSource } from './api/threads';
 
 export function notImplementedSource(
   pillar: PillarKey,
@@ -25,7 +28,7 @@ export function notImplementedSource(
 export function getRegistry(): Record<PillarKey, PillarSourcePair> {
   return {
     reviews: {
-      apiSource: notImplementedSource('reviews', 'api', 'Reviews (API) — pending Stage 2'),
+      apiSource: reviewsApiSource,
       manualSource: notImplementedSource('reviews', 'manual', 'Reviews (scrape) — pending Stage 4'),
     },
     websiteDesign: {
@@ -33,7 +36,7 @@ export function getRegistry(): Record<PillarKey, PillarSourcePair> {
       manualSource: notImplementedSource('websiteDesign', 'manual', 'Website design (vision) — pending Stage 3'),
     },
     businessProfile: {
-      apiSource: notImplementedSource('businessProfile', 'api', 'Business profile (API) — pending Stage 2'),
+      apiSource: businessProfileApiSource,
       manualSource: notImplementedSource('businessProfile', 'manual', 'Business profile (scrape) — pending Stage 4'),
     },
     social: {
@@ -41,8 +44,9 @@ export function getRegistry(): Record<PillarKey, PillarSourcePair> {
       manualSource: notImplementedSource('social', 'manual', 'Instagram (vision) — pending Stage 3'),
     },
     threads: {
-      apiSource: notImplementedSource('threads', 'api', 'Threads (Reddit/web) — pending Stage 2'),
-      manualSource: notImplementedSource('threads', 'manual', 'Threads (Reddit/web) — pending Stage 2'),
+      // Same API path serves both versions — Reddit/web search need no scraping.
+      apiSource: threadsApiSource,
+      manualSource: { ...threadsApiSource, version: 'manual' },
     },
   };
 }

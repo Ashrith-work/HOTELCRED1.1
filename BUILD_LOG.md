@@ -107,3 +107,42 @@ never scored from missing data.
   social); businessProfile honestly not assessed; coverage 3/4; flags preserved.
 
 Verified: `npx tsc --noEmit` exit 0; `next build` exit 0; regression exit 0.
+
+## Stage 2 — Version A (API) adapters + gated stubs
+
+Usable-now adapters (each degrades to `null` = "not assessed" without its key;
+nothing is ever fabricated):
+
+- `lib/acquisition/api/http.ts` — timeout + never-throw JSON fetch envelope.
+- `api/google-places.ts` — Places API (New): text-search place_id resolution +
+  details (rating, userRatingCount, 5-review sample, hours/phone/website/
+  description/photos/types). 24h cache keyed by place_id. Key:
+  `GOOGLE_PLACES_API_KEY`.
+- `api/reviews.ts` — Reviews pillar: Places sample now; GBP + TripAdvisor via
+  stubs. Aspects intentionally omitted in Places-only mode (a 5-review sample
+  is too thin for honest sentiment). `otherPlatformsChecked` true only when a
+  non-Google source actually responded.
+- `api/business-profile.ts` — GBP completeness from Places fields; NAP and
+  price-integrity components omitted (API version can't check them yet) so
+  they're excluded from the denominator, not zeroed. Note: Places caps photos
+  at 10 → photoCount is a floor (logged for calibration).
+- `api/lighthouse.ts` — Lighthouse via official PageSpeed Insights API
+  (keyless at low volume; `PAGESPEED_API_KEY` optional). Performance category
+  fetched only to drive the page-speed FLAG.
+- `api/threads.ts` — Reddit public JSON search (OAuth TODO for production) +
+  optional web search (`BRAVE_SEARCH_API_KEY` / `SERPAPI_KEY`). OTA/own-domain
+  results filtered out (independent mentions only). Sentiment stays `neutral`
+  until the Stage 3 observation extractor classifies it — never keyword-guessed.
+  All-sources-failed → pillar not assessed; sources-ran-but-empty → honest
+  empty result ("no significant independent discussion found").
+- `api/stubs.ts` — GBP full reviews (`GBP_ACCESS_TOKEN`), TripAdvisor Content
+  (`TRIPADVISOR_API_KEY`), Instagram Graph (`INSTAGRAM_GRAPH_ACCESS_TOKEN`):
+  clear TODO(human) notes + env placeholders; return "not available" until
+  implemented + approved.
+- Registry wired: reviews/businessProfile/threads API sources live; threads
+  shared by both versions (no scraping needed). `.env.example` extended.
+
+Not verifiable in-sandbox: live API responses (no keys present). Adapter
+behavior without keys (→ not assessed) is the exercised path.
+
+Verified: `npx tsc --noEmit` exit 0; regression exit 0; `next build` exit 0.
