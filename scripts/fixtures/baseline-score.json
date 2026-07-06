@@ -1,0 +1,48 @@
+﻿{
+  "overall": 78,
+  "pillars": [
+    {
+      "pillar": "reputation",
+      "score": 83,
+      "details": {
+        "rating": 4.6,
+        "reviewCount": 182,
+        "adjustedRating": 4.54,
+        "ratingPoints": 46.2,
+        "volumePoints": 16.8,
+        "recencyPoints": 20,
+        "daysSinceReview": 11
+      },
+      "flags": []
+    },
+    {
+      "pillar": "website",
+      "score": 78,
+      "details": {
+        "seo": 85,
+        "bestPractices": 78,
+        "accessibility": 72,
+        "pageSpeedScore": 43
+      },
+      "flags": [
+        "slow-page-speed"
+      ]
+    },
+    {
+      "pillar": "social",
+      "score": 68,
+      "details": {
+        "aestheticQuality": 4,
+        "gridCohesion": 3,
+        "branding": 3,
+        "bioComplete": true,
+        "postingCadence": "regular"
+      },
+      "flags": []
+    }
+  ],
+  "coverage": {
+    "assessed": 3,
+    "total": 3
+  }
+}
