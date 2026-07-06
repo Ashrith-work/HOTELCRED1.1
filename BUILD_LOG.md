@@ -146,3 +146,41 @@ Not verifiable in-sandbox: live API responses (no keys present). Adapter
 behavior without keys (→ not assessed) is the exercised path.
 
 Verified: `npx tsc --noEmit` exit 0; regression exit 0; `next build` exit 0.
+
+## Stage 3 — screenshot + vision adapters (shared by both versions)
+
+Observe-then-score everywhere: the model returns typed JSON observations,
+strict validators reject anything off-schema (one retry, then the source
+FAILS → not assessed), deterministic scorers from Stage 1 compute points.
+
+- `lib/acquisition/vision/anthropic.ts` — Anthropic Messages API client
+  (plain fetch, `ANTHROPIC_API_KEY`, model override `VISION_MODEL`, default
+  claude-sonnet-4-6). `observeWithVision()` = images + schema prompt →
+  validated observations. `OBSERVER_PREAMBLE` forbids scores/grades.
+- `vision/screenshot.ts` — Playwright/Chromium capture: homepage desktop
+  1440px + mobile 390px + booking page (auto-discovered via book/reserve link
+  text). Graceful failure (missing browser, blocked site) → `{ok:false}`.
+  Requires one-time `npx playwright install chromium` on the host (human step).
+- `vision/validators.ts` — hand-rolled strict validators for
+  WebsiteDesignObservations, InstagramExtendedObservations, TripAdvisor
+  screen reads, mention-sentiment label arrays.
+- `vision/website-design.ts` — the pillar adapter (api + manual variants of
+  the SAME method): screenshots → design observations; Lighthouse rides along
+  as the table-stakes component. Manual fallback: human uploads a screenshot
+  through the interaction bridge when headless capture fails.
+- `vision/instagram.ts` — social adapter both versions: Graph-API stub fields
+  (exact follower count / last post) override screenshot reads when connected;
+  public-profile screenshot → observations; manual fallback = human upload
+  (IG walls logged-out views — expected).
+- `vision/tripadvisor.ts` — `extractTripAdvisorStats(screenshot, hotelName)`:
+  reads rating/review count; DISCARDS the result if the page isn't clearly the
+  right hotel or numbers aren't readable.
+- `vision/sentiment.ts` — mention-sentiment observation for threads; wired
+  into the threads adapter. Without an LLM key labels stay `neutral` (no
+  bonus/penalty) — never keyword-guessed.
+- Registry: websiteDesign + social wired for BOTH versions.
+
+Not verifiable in-sandbox: real vision calls (no ANTHROPIC_API_KEY), Chromium
+capture (browser not installed). Both degrade to "not assessed" — exercised.
+
+Verified: `npx tsc --noEmit` exit 0; regression exit 0; `next build` exit 0.

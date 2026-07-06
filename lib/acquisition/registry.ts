@@ -8,6 +8,8 @@ import type { CollectContext, PillarDataSource, PillarSourcePair } from './types
 import { reviewsApiSource } from './api/reviews';
 import { businessProfileApiSource } from './api/business-profile';
 import { threadsApiSource } from './api/threads';
+import { websiteDesignApiSource, websiteDesignManualSource } from './vision/website-design';
+import { socialApiSource, socialManualSource } from './vision/instagram';
 
 export function notImplementedSource(
   pillar: PillarKey,
@@ -32,16 +34,17 @@ export function getRegistry(): Record<PillarKey, PillarSourcePair> {
       manualSource: notImplementedSource('reviews', 'manual', 'Reviews (scrape) — pending Stage 4'),
     },
     websiteDesign: {
-      apiSource: notImplementedSource('websiteDesign', 'api', 'Website design (vision) — pending Stage 3'),
-      manualSource: notImplementedSource('websiteDesign', 'manual', 'Website design (vision) — pending Stage 3'),
+      // Screenshot + vision — same method both versions (a screenshot is just an image).
+      apiSource: websiteDesignApiSource,
+      manualSource: websiteDesignManualSource,
     },
     businessProfile: {
       apiSource: businessProfileApiSource,
       manualSource: notImplementedSource('businessProfile', 'manual', 'Business profile (scrape) — pending Stage 4'),
     },
     social: {
-      apiSource: notImplementedSource('social', 'api', 'Instagram (API/vision) — pending Stage 2/3'),
-      manualSource: notImplementedSource('social', 'manual', 'Instagram (vision) — pending Stage 3'),
+      apiSource: socialApiSource,
+      manualSource: socialManualSource,
     },
     threads: {
       // Same API path serves both versions — Reddit/web search need no scraping.

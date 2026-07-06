@@ -9,6 +9,7 @@ import type { HotelRef } from '@/types';
 import type { SourceAttribution, ThreadMention, ThreadsSignal } from '@/types/pillars';
 import type { CollectContext, PillarDataSource } from '../types';
 import { fetchJson } from './http';
+import { classifyMentionSentiments } from '../vision/sentiment';
 
 interface RedditSearchResponse {
   data?: {
@@ -142,7 +143,10 @@ export const threadsApiSource: PillarDataSource<ThreadsSignal> = {
 
     // Exclude the hotel's own website from "independent" mentions.
     const own = hotel.websiteUrl ? new URL(hotel.websiteUrl).hostname.replace(/^www\./, '') : null;
-    const independent = own ? mentions.filter((m) => !m.url.includes(own)) : mentions;
+    let independent = own ? mentions.filter((m) => !m.url.includes(own)) : mentions;
+
+    // Structured sentiment observation (LLM labels; stays neutral without a key).
+    independent = await classifyMentionSentiments(hotel.name, independent);
 
     return {
       pillar: 'threads',
