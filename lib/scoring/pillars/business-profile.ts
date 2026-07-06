@@ -13,42 +13,43 @@ export function scoreBusinessProfilePillar(data: BusinessProfileData): ScoredPil
   const weaknesses: string[] = [];
   const flags: string[] = [];
 
-  // --- Profile completeness, up to 50 pts ---
-  const c = data.completeness;
+  // --- Profile completeness, up to 50 pts (absent = excluded, not zeroed) ---
   let compPts = 0;
   let compMax = 0;
   const missing: string[] = [];
-
-  const boolItem = (present: boolean, pts: number, label: string) => {
-    compMax += pts;
-    if (present) compPts += pts;
-    else missing.push(label);
-  };
-  boolItem(c.hasHours, 8, 'opening hours');
-  boolItem(c.hasPhone, 8, 'phone number');
-  boolItem(c.hasWebsite, 10, 'website link');
-  boolItem(c.hasDescription, 8, 'business description');
-  if (c.categoryCorrect !== 'unknown') {
-    compMax += 6;
-    if (c.categoryCorrect) compPts += 6;
-    else {
-      missing.push('correct category');
-      flags.push('wrong-gbp-category');
+  const c = data.completeness;
+  if (c) {
+    const boolItem = (present: boolean, pts: number, label: string) => {
+      compMax += pts;
+      if (present) compPts += pts;
+      else missing.push(label);
+    };
+    boolItem(c.hasHours, 8, 'opening hours');
+    boolItem(c.hasPhone, 8, 'phone number');
+    boolItem(c.hasWebsite, 10, 'website link');
+    boolItem(c.hasDescription, 8, 'business description');
+    if (c.categoryCorrect !== 'unknown') {
+      compMax += 6;
+      if (c.categoryCorrect) compPts += 6;
+      else {
+        missing.push('correct category');
+        flags.push('wrong-gbp-category');
+      }
     }
-  }
-  if (c.photoCount !== null) {
-    compMax += 10;
-    const p = c.photoCount;
-    compPts += p >= 50 ? 10 : p >= 20 ? 8 : p >= 10 ? 5 : p >= 1 ? 2 : 0;
-    if (p < 10) {
-      weaknesses.push(`Only ${p} photos on the Google Business Profile`);
-      gaps.push({
-        pillar: 'businessProfile',
-        problem: `Sparse GBP photos (${p})`,
-        impact: 'The GBP photo grid is the first visual impression in Maps — sparse photos read as a marginal property',
-        pillarPointsRecoverable: 10 - (p >= 20 ? 8 : p >= 10 ? 5 : p >= 1 ? 2 : 0),
-        fixable: true,
-      });
+    if (c.photoCount !== null) {
+      compMax += 10;
+      const p = c.photoCount;
+      compPts += p >= 50 ? 10 : p >= 20 ? 8 : p >= 10 ? 5 : p >= 1 ? 2 : 0;
+      if (p < 10) {
+        weaknesses.push(`Only ${p} photos on the Google Business Profile`);
+        gaps.push({
+          pillar: 'businessProfile',
+          problem: `Sparse GBP photos (${p})`,
+          impact: 'The GBP photo grid is the first visual impression in Maps — sparse photos read as a marginal property',
+          pillarPointsRecoverable: 10 - (p >= 20 ? 8 : p >= 10 ? 5 : p >= 1 ? 2 : 0),
+          fixable: true,
+        });
+      }
     }
   }
   if (compMax > 0) {

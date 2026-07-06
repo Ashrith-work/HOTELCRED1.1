@@ -184,3 +184,40 @@ Not verifiable in-sandbox: real vision calls (no ANTHROPIC_API_KEY), Chromium
 capture (browser not installed). Both degrade to "not assessed" — exercised.
 
 Verified: `npx tsc --noEmit` exit 0; regression exit 0; `next build` exit 0.
+
+## Stage 4 — Version B scraping + CAPTCHA-interception (⚠️ unverified by design)
+
+**None of this stage can be verified in this sandbox** (needs a real display,
+Chromium, live Google/TripAdvisor, and a person). Built defensively; every
+selector is marked `TODO(human-verify)`; verification script lives in
+HUMAN_VALIDATION.md.
+
+- `lib/acquisition/manual/browser.ts` — HEADED Chromium launch (human must
+  see the window); `looksLikeCaptcha()` heuristics (URL + content markers for
+  reCAPTCHA/hCaptcha/Cloudflare/press-and-hold); `interceptCaptcha()`:
+  detect → send interaction request (kind `captcha`, with challenge
+  screenshot) → human solves in the visible window → re-verify cleared;
+  `gotoWithCaptchaGuard()` wraps navigation.
+- `manual/google-reviews.ts` — Maps place page via place_id URL; rating/count
+  from aria-labels (fallback chain); reviews tab scroll-sample up to 30 cards;
+  owner-reply detection → ownerResponseRate only when sample ≥10. Selector
+  misses degrade fields to undefined — never invented.
+- `manual/tripadvisor.ts` — deliberately screenshot-VISION instead of DOM
+  scraping (TA's DOM is obfuscated; the rendered rating block is stable).
+  Distinguishes `checked=true` ("TA reachable, hotel genuinely absent" —
+  counts against cross-platform presence) from blocked (excluded).
+- `manual/reviews.ts` — composes Google scrape + TA vision + aspect-sentiment
+  observation over scraped review texts (`vision/aspects.ts`, requires ≥5
+  texts — refuses thin corpora). Pillar null only if NOTHING collected.
+- `manual/business-profile.ts` — Maps completeness scrape + HUMAN price check
+  (interaction kind `confirm-page`: person reads direct vs OTA price for the
+  same room/dates → `directIsCheaperOrEqual`). Fixed a fabrication hazard:
+  `completeness` is now optional — unreadable completeness is EXCLUDED, not
+  scored as all-false.
+- `lib/acquisition/interaction.ts` — in-process bridge: adapter awaits →
+  run status `awaiting-human` + `pendingInteraction` persisted → UI polls →
+  POST answer resumes adapter; 10-min timeout fails the SOURCE, not the run.
+- Registry: all five pillars now have live api + manual sources.
+
+Verified: `npx tsc --noEmit` exit 0; regression exit 0; `next build` exit 0.
+NOT verified (needs human): every scrape selector, CAPTCHA flow end-to-end.

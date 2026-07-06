@@ -10,6 +10,8 @@ import { businessProfileApiSource } from './api/business-profile';
 import { threadsApiSource } from './api/threads';
 import { websiteDesignApiSource, websiteDesignManualSource } from './vision/website-design';
 import { socialApiSource, socialManualSource } from './vision/instagram';
+import { reviewsManualSource } from './manual/reviews';
+import { businessProfileManualSource } from './manual/business-profile';
 
 export function notImplementedSource(
   pillar: PillarKey,
@@ -31,7 +33,7 @@ export function getRegistry(): Record<PillarKey, PillarSourcePair> {
   return {
     reviews: {
       apiSource: reviewsApiSource,
-      manualSource: notImplementedSource('reviews', 'manual', 'Reviews (scrape) — pending Stage 4'),
+      manualSource: reviewsManualSource,
     },
     websiteDesign: {
       // Screenshot + vision — same method both versions (a screenshot is just an image).
@@ -40,7 +42,7 @@ export function getRegistry(): Record<PillarKey, PillarSourcePair> {
     },
     businessProfile: {
       apiSource: businessProfileApiSource,
-      manualSource: notImplementedSource('businessProfile', 'manual', 'Business profile (scrape) — pending Stage 4'),
+      manualSource: businessProfileManualSource,
     },
     social: {
       apiSource: socialApiSource,

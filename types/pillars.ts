@@ -110,7 +110,8 @@ export interface WebsiteSignalData {
 // ---------------------------------------------------------------------------
 
 export interface BusinessProfileData {
-  completeness: {
+  /** Absent = completeness could not be read (excluded from score, not zeroed). */
+  completeness?: {
     hasHours: boolean;
     hasPhone: boolean;
     hasWebsite: boolean;
