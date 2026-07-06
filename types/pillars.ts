@@ -62,6 +62,12 @@ export interface AspectSentiment {
 export interface ReviewsData {
   platforms: ReviewPlatformStats[];
   aspects?: AspectSentiment[];
+  /**
+   * True only when the acquisition actually LOOKED for non-Google platforms.
+   * Distinguishes "checked TripAdvisor/OTA and found nothing" (a real gap)
+   * from "never checked" (not assessable — excluded from the score).
+   */
+  otherPlatformsChecked?: boolean;
 }
 
 // ---------------------------------------------------------------------------

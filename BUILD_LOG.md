@@ -66,3 +66,44 @@ Built (all ADDITIVE — zero edits to baseline files):
   `awaiting-human`), in-memory + file-snapshot persistence, run ids.
 
 Verified: `npx tsc --noEmit` exit 0; `next build` exit 0.
+
+## Stage 1 — extended scoring core + regression check
+
+One shared, version-agnostic scoring core (`lib/scoring/engine.ts` →
+`computeCredibility(signals, failures, version)` → `CredibilityReport`).
+All pillars optional; absent pillars are "not assessed" and reduce COVERAGE —
+never scored from missing data.
+
+- `lib/scoring/pillars/shared.ts` — availability-normalized scoring: a
+  sub-component whose data wasn't collected is EXCLUDED from the denominator
+  (missing ≠ bad). `GapCandidate` carries fixable point-recovery for POTENTIAL.
+- `pillars/reviews.ts` (weight 35) — Google component (60 pts) **reuses
+  baseline `scoreReputation()` verbatim**; cross-platform presence/quality
+  (20, counted only when `otherPlatformsChecked` — "checked, none found" ≠
+  "never checked"); owner-response rate (10); aspect-sentiment balance (10).
+- `pillars/website-design.ts` (weight 25) — DESIGN dominant (80 pts from
+  typed vision observations → fixed point map; stricter than Lighthouse by
+  design); Lighthouse table stakes (20 pts, **reuses baseline
+  `scoreWebsite()`**); page speed remains a flag, never scored.
+- `pillars/business-profile.ts` (weight 20) — completeness (≤50), NAP
+  consistency (≤25), price integrity (≤25; direct pricier than OTA → 5 pts +
+  `direct-pricier-than-ota` flag). Unchecked components excluded.
+- `pillars/social.ts` (weight 20) — **reuses baseline `scoreInstagram()`**;
+  extended fields (last-post age, apparent engagement) are additive modifiers
+  applied only when present.
+- `pillars/threads.ts` — BONUS only (+0..+3 overall), never weighted; empty →
+  "no significant independent discussion found"; negative mentions flag
+  `negative-press-found`.
+- Engine outputs: overall, POTENTIAL (overall + fixable gains, capped 100),
+  per-pillar sub-scores with evidence, strengths/weaknesses, ranked fixes with
+  `estimatedPointGain` (pillar-scale gains rescaled by weight), coverage
+  details, version tag, threads bonus.
+
+**REGRESSION CHECK (`npm run test:scoring` / `scripts/regression-scoring.ts`)
+— all 7 checks PASS:**
+- A: untouched baseline engine output byte-identical to the `main` fixture.
+- B: extended engine on baseline-shaped data → reviews==83 (baseline
+  reputation), websiteDesign==78 (baseline website), social==68 (baseline
+  social); businessProfile honestly not assessed; coverage 3/4; flags preserved.
+
+Verified: `npx tsc --noEmit` exit 0; `next build` exit 0; regression exit 0.
