@@ -221,3 +221,42 @@ HUMAN_VALIDATION.md.
 
 Verified: `npx tsc --noEmit` exit 0; regression exit 0; `next build` exit 0.
 NOT verified (needs human): every scrape selector, CAPTCHA flow end-to-end.
+
+## Stage 5 — frontend: version selector, run flow, full report, PDF export
+
+- `lib/run-executor.ts` — collecting → scoring → complete; orchestration
+  errors mark the run `failed` with the reason (partial never masquerades as
+  complete). Fire-and-forget server-side; UI polls.
+- API routes: `POST/GET /api/runs` (create with version validation / list),
+  `GET /api/runs/[id]` (status + pendingInteraction + report),
+  `POST /api/runs/[id]/interact` (answers the pending human interaction; 409
+  if it already timed out).
+- `app/run/page.tsx` — new-run form with the VERSION selector (Fast/API vs
+  Deep/Manual, each with honest descriptions of automation level and the
+  "you must stay present" caveat for manual).
+- `app/run/[id]/page.tsx` — 2s polling; CAPTCHA hand-off UI (challenge
+  screenshot + "Done" button), screenshot-upload (file → base64), price-check
+  JSON input, each with Skip; collection log viewer; renders FullReport when
+  complete.
+- `components/report/FullReport.tsx` — overall + POTENTIAL, version badge,
+  coverage panel FIRST and bordered amber when partial ("this is a PARTIAL
+  read"), per-pillar sub-score tables with evidence strings, what's working /
+  what's hurting, ranked fixes with estimated point gains, threads bonus,
+  calibration disclaimer footer. **0 pillars assessed renders "No score" —
+  never a red 0/100.**
+- `app/globals.css` — additive: version badges/options, form fields, tables,
+  responsive two-column (collapses <720px), and a clean `@media print`
+  stylesheet (white theme, hides buttons/nav/log, avoids panel page-breaks)
+  → Export PDF = browser print-to-PDF.
+- `app/page.tsx` — one additive link to `/run`; baseline demo untouched.
+
+**Live smoke test (dev server, NO keys configured):**
+- `POST /api/runs` (api version) → run completed with coverage **0/4**, every
+  pillar honestly listed "not assessed" with its reason; overall shows
+  "No score". Exactly the specified degrade-gracefully behavior.
+- Engine smoke over rich synthetic 5-pillar signals → overall 55, potential
+  73, coverage 4/4, mediocre website landed 48 (inside the 40–55 target
+  band), "Direct price undercut by OTA" ranked fix #1, threads bonus +1.
+- Pages `/`, `/run`, `/run/[id]` all render HTTP 200.
+
+Verified: `npx tsc --noEmit` exit 0; `next build` exit 0; live smoke passed.

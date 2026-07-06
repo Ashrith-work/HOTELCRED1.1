@@ -13,6 +13,11 @@ export default function HomePage() {
         A hotel&apos;s online credibility, scored 0–100 — and the gaps to fix to win more direct
         bookings. Demo report below uses fixture data.
       </p>
+      <p>
+        <a href="/run" style={{ color: 'var(--accent)', fontWeight: 600 }}>
+          → Start a real credibility run (Fast/API or Deep/Manual)
+        </a>
+      </p>
       <ScoreCard breakdown={breakdown} hotelName={DEMO_HOTEL.name} />
       <PillarBreakdown pillars={breakdown.pillars} />
     </main>
