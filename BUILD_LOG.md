@@ -260,3 +260,62 @@ NOT verified (needs human): every scrape selector, CAPTCHA flow end-to-end.
 - Pages `/`, `/run`, `/run/[id]` all render HTTP 200.
 
 Verified: `npx tsc --noEmit` exit 0; `next build` exit 0; live smoke passed.
+
+## Stage 6 — final verification + docs
+
+- `git diff main..two-version-build`: **50 files, 4,596 insertions, 0
+  deletions** — every change is additive.
+- Baseline-core files (`lib/scoring/compute.ts`, `lib/cache.ts`,
+  `lib/demo-data.ts`, `types/index.ts`, `components/report/ScoreCard.tsx`,
+  `PillarBreakdown.tsx`, `app/api/score/route.ts`, `app/layout.tsx`) —
+  **byte-identical to main**. Only `app/page.tsx` (one added link),
+  `app/globals.css` (appended styles), `.env.example` (appended keys) and
+  `package.json` (added deps/scripts) were extended, additively.
+- `handover-working` tag == `main` HEAD (dffe9c9). The demo on `main` runs
+  unchanged.
+- HUMAN_VALIDATION.md written (repo reconciliation, env setup, Version A live
+  checks, gated-API table, the full Version B verification script, PDF/mobile
+  checks, ToS caveat).
+
+## Calibration needed — scores are NOT trustworthy yet
+
+**No accuracy is claimed for any score this tool currently produces.** Every
+point mapping below is a reasoned first guess and must be tuned by running
+known-good and known-bad real hotels and adjusting until tool output matches
+human judgment (procedure in HUMAN_VALIDATION.md §5). Per pillar:
+
+- **Reviews** — Bayesian prior (mean 4.0, weight 20), the 60/20/10/10
+  sub-split, recency breakpoints (30/90/180/365d), response-rate and
+  negative-share thresholds: all uncalibrated.
+- **Website design** — the 80-pt observation map (28/16/12/9/7/8 + penalties)
+  targets mediocre→40–55 / strong→75–90 and hit that band on ONE synthetic
+  case only. Vision observation stability across repeated runs of the same
+  screenshot is untested (no API key in sandbox).
+- **Business profile** — completeness weights, photo-count bands (with the
+  Places 10-photo cap caveat), the 25/5 price-integrity split: uncalibrated.
+- **Social** — inherits the baseline Instagram map (itself reconstructed);
+  the −10 stale / ±5 engagement modifiers are guesses.
+- **Threads** — +1/positive mention (cap +3) is arbitrary; validate that it
+  never dominates a report.
+- **Pillar weights** (35/25/20/20) — plausibility only.
+
+## What was NOT verified (summary — details in HUMAN_VALIDATION.md)
+
+- Live API responses for every Version A adapter (no keys in sandbox).
+- Chromium capture + all vision observations (no browser binary, no LLM key).
+- The entire Version B path: scrape selectors, CAPTCHA interception,
+  screenshot upload, price hand-off — needs a desktop + a person.
+- Gated APIs (GBP / TripAdvisor Content / Instagram Graph) — stubs only.
+- Calibration of every rubric (above).
+
+## Verification matrix (what IS proven)
+
+| Check | Result |
+|---|---|
+| `npx tsc --noEmit` after every stage | exit 0, 6/6 stages |
+| `next build` after every stage | exit 0, 6/6 stages |
+| Regression `npm run test:scoring` | 7/7 PASS (baseline fixture identical; extended engine reproduces baseline pillar scores 83/78/68 on baseline-shaped input) |
+| Keyless live run (dev server) | completes, coverage 0/4, all reasons listed, "No score" shown — no fabrication |
+| Rich synthetic run (engine smoke) | 55/100, potential 73, 4/4 coverage, sane ranked fixes, mediocre website in 40–55 band |
+| Pages `/`, `/run`, `/run/[id]` | HTTP 200 |
+| Additivity | 0 deletions vs main; baseline core byte-identical |
